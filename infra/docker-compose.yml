@@ -1,0 +1,178 @@
+# RailSeat: the whole system with one command.
+#
+#   cp .env.example .env        # at the repository root, then edit the secrets
+#   docker compose --env-file .env -f infra/docker-compose.yml up -d --build      (or: make up)
+#
+# App at http://localhost   Grafana http://localhost:3000   Prometheus http://localhost:9090
+# Flower (Celery monitor):  docker compose --env-file .env -f infra/docker-compose.yml --profile debug up -d flower
+
+name: railseat
+
+x-backend: &backend
+  build:
+    context: ../backend
+  image: railseat-backend:local
+  env_file: ../.env
+  environment: &backend-env
+    DJANGO_SETTINGS_MODULE: config.settings.prod
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    REDIS_URL: redis://redis:6379
+    # plain-http defaults for a local trial; set them to true / 31536000 behind TLS
+    SECURE_SSL_REDIRECT: ${SECURE_SSL_REDIRECT:-false}
+    SECURE_COOKIES: ${SECURE_COOKIES:-false}
+    SECURE_HSTS_SECONDS: ${SECURE_HSTS_SECONDS:-0}
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:18.3
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: ${DB_NAME:-railway}
+    # 4 gunicorn workers x (default + autonomous log connection) + celery + headroom
+    command: ["postgres", "-c", "max_connections=300"]
+    volumes:
+      # the 18+ image keeps its data under /var/lib/postgresql/18/docker
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # one-shot: schema + migrations, static files for nginx, demo data when SEED=1
+  migrate:
+    <<: *backend
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - >
+        python manage.py migrate --noinput &&
+        python manage.py collectstatic --noinput &&
+        if [ "$${SEED:-0}" = "1" ]; then python manage.py seed_demo; fi
+    environment:
+      <<: *backend-env
+      SEED: ${SEED:-1}
+    volumes:
+      - static:/app/staticfiles
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    <<: *backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    expose:
+      - "8000"
+    volumes:
+      - static:/app/staticfiles
+
+  celery-worker:
+    <<: *backend
+    command: ["celery", "-A", "config", "worker", "-Q", "critical,notifications,maintenance", "-l", "info", "--concurrency", "4"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  celery-beat:
+    <<: *backend
+    command: ["celery", "-A", "config", "beat", "-l", "info"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ../frontend
+    image: railseat-frontend:local
+    restart: unless-stopped
+    expose:
+      - "80"
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - static:/var/www/static:ro
+    depends_on:
+      web:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - promdata:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      web:
+        condition: service_healthy
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?set GRAFANA_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+
+  flower:
+    image: mher/flower:2.0
+    profiles: ["debug"]
+    restart: unless-stopped
+    command: ["celery", "--broker=redis://redis:6379/1", "flower", "--port=5555"]
+    ports:
+      - "127.0.0.1:5555:5555"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:
+  static:
+  promdata:
+  grafanadata:

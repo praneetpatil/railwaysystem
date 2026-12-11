@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>E-ticket {{ t.pnr }}</title>
+<style>
+  @page { size: A4; margin: 16mm; }
+  :root { --primary:#3730A3; --soft:#EEF2FF; --border:#E2E8F0; --text:#0F172A; --muted:#475569;
+          --cnf:#15803D; --rac:#B45309; --wl:#B91C1C; }
+  * { box-sizing: border-box; }
+  body { font-family: Inter, Helvetica, Arial, sans-serif; color: var(--text); font-size: 14px; line-height: 1.45; margin: 0; }
+  .mono { font-family: "JetBrains Mono", "Courier New", monospace; font-variant-numeric: tabular-nums; }
+  header { display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid var(--primary); padding-bottom:10px; }
+  .brand { font-size:22px; font-weight:600; color:var(--primary); }
+  .pnr { font-size:32px; font-weight:700; letter-spacing:2px; }
+  .label { font-size:12px; color:var(--muted); text-transform:uppercase; }
+  .card { border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-top:14px; }
+  .route { display:flex; justify-content:space-between; align-items:center; }
+  .stn { font-size:20px; font-weight:600; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--border); }
+  th { background:var(--soft); font-size:12px; color:var(--muted); }
+  .st { font-weight:700; }
+  .st-CNF { color:var(--cnf); } .st-RAC { color:var(--rac); } .st-WL { color:var(--wl); }
+  .total { text-align:right; font-size:18px; font-weight:600; }
+  .notes { font-size:12px; color:var(--muted); margin-top:14px; }
+  .qr img { width:110px; height:110px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand">RailSeat</div>
+    <div class="label">Electronic reservation slip</div>
+  </div>
+  <div class="qr"><img src="{{ qr }}" alt="QR code of PNR {{ t.pnr }}"></div>
+</header>
+
+<div class="card">
+  <div class="label">PNR</div>
+  <div class="pnr mono">{{ t.pnr }}</div>
+  <div>Status: <strong>{{ t.booking_status }}</strong> &middot; Booked {{ t.booked_at|date:"d M Y, H:i" }}</div>
+</div>
+
+<div class="card">
+  <div><span class="mono">{{ t.train_no }}</span> &middot; <strong>{{ t.train_name }}</strong> &middot; {{ t.train_type }}</div>
+  <div class="route" style="margin-top:8px">
+    <div>
+      <div class="stn">{{ t.from_station.name }} <span class="mono">({{ t.from_station.code }})</span></div>
+      <div>Departs {{ t.from_station.departure|time:"H:i" }}, {{ t.journey_date|date:"d M Y" }}</div>
+    </div>
+    <div class="label">{{ t.distance_km }} km</div>
+    <div style="text-align:right">
+      <div class="stn">{{ t.to_station.name }} <span class="mono">({{ t.to_station.code }})</span></div>
+      <div>Arrives {{ t.to_station.arrival|time:"H:i" }}</div>
+    </div>
+  </div>
+  <div style="margin-top:8px">Class <strong>{{ t.class_code }}</strong> &middot; Quota <strong>{{ t.quota_code }}</strong></div>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>#</th><th>Name</th><th>Age</th><th>Gender</th><th>Status</th><th>Coach / berth</th><th>Fare (&#8377;)</th></tr></thead>
+    <tbody>
+    {% for p in t.passengers %}
+      <tr>
+        <td>{{ p.pax_seq }}</td><td>{{ p.name }}</td><td>{{ p.age }}</td><td>{{ p.gender }}</td>
+        <td class="st mono st-{{ p.status|slice:":3"|cut:"/" }}">{{ p.status }}</td>
+        <td class="mono">{% if p.seat_label %}{{ p.coach }} / {{ p.berth_no }} / {{ p.berth_type }}{% else %}&ndash;{% endif %}</td>
+        <td class="mono">{{ p.fare }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="total" style="margin-top:10px">Total fare &#8377; <span class="mono">{{ t.total_fare }}</span></div>
+</div>
+
+<div class="notes">
+  <strong>Important:</strong> carry a valid photo ID in original. RAC and waitlisted passengers
+  are confirmed automatically as cancellations occur; the chart is prepared 4 hours before departure.
+  Cancellation charges apply as per the refund rules. Boarding is only at the station shown above.
+</div>
+</body>
+</html>

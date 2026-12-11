@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-bg font-sans text-body text-text antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-bg;
+  }
+  /* respect prefers-reduced-motion everywhere */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Printing (e-ticket): A4 page, keep colours (badges, QR), and never split a row or the card. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  /* Beats the html.dark rule above, which Tailwind emits after tokens.css; with a dark
+     color-scheme Chrome paints the page margins dark. */
+  html,
+  html.dark,
+  body {
+    color-scheme: light !important;
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  tr,
+  img {
+    break-inside: avoid;
+  }
+}

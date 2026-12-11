@@ -1,0 +1,41 @@
+# Same rules as apps/monitoring/alerts.py and invariants.py, expressed for Prometheus.
+groups:
+  - name: railway
+    rules:
+      - alert: HoldLatencyHigh            # source LATENCY
+        expr: histogram_quantile(0.95, sum(rate(rail_hold_latency_seconds_bucket[1m])) by (le)) > 0.5
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Seat hold p95 latency above 500 ms for 5 minutes"
+
+      - alert: DeadlocksHigh              # source DEADLOCK
+        expr: sum(increase(rail_deadlock_total[1m])) > 5
+        labels: {severity: warning}
+        annotations:
+          summary: "More than 5 deadlocks in one minute"
+
+      - alert: HoldsStuck                 # source HOLD_STUCK
+        expr: rail_expired_active_holds > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "Expired holds are still ACTIVE (the expiry job is not keeping up)"
+
+      - alert: WaitlistBacklogGrowing     # source QUEUE_BACKLOG
+        expr: sum(delta(rail_wl_backlog[10m])) > 20
+        labels: {severity: warning}
+        annotations:
+          summary: "Waitlist grew by more than 20 passengers in 10 minutes"
+
+      - alert: InvariantViolation         # DOUBLE_BOOKING / CNF_WITHOUT_SEAT are critical
+        expr: sum(increase(rail_invariant_violation_total{code=~"DOUBLE_BOOKING|CNF_WITHOUT_SEAT"}[5m])) > 0
+        labels: {severity: critical}
+        annotations:
+          summary: "A seat was double booked or a confirmed passenger has no seat"
+
+      - alert: InvariantWarning
+        expr: sum(increase(rail_invariant_violation_total{code!~"DOUBLE_BOOKING|CNF_WITHOUT_SEAT"}[5m])) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "A data-consistency check failed"

@@ -1,0 +1,21 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin_tables' %}">Tables</a> &rsaquo; {{ title }}</div>{% endblock %}
+{% block content %}
+<form method="get" style="margin-bottom:1em">
+  {% if cfg.search_fields %}<input type="search" name="q" value="{{ q }}" placeholder="Search">{% endif %}
+  {% for name, value in filters %}<input name="{{ name }}" value="{{ value }}" placeholder="{{ name }}" size="10">{% endfor %}
+  <button type="submit">Filter</button>
+</form>
+<table style="width:100%">
+  <thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>
+    {% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+    {% empty %}<tr><td colspan="{{ columns|length }}">No rows.</td></tr>{% endfor %}
+  </tbody>
+</table>
+<p>
+  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ q }}">&laquo; prev</a>{% endif %}
+  Page {{ page.number }} of {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}&q={{ q }}">next &raquo;</a>{% endif %}
+</p>
+{% endblock %}

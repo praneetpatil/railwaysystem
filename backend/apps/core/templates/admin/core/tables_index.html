@@ -1,0 +1,6 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<ul>
+  {% for t in tables %}<li><a href="{% url 'admin_table' t.key %}">{{ t.name }}</a> <small>({{ t.key }})</small></li>{% endfor %}
+</ul>
+{% endblock %}

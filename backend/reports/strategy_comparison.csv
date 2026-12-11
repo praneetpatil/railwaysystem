@@ -1,0 +1,5 @@
+strategy,isolation,run_id,users,duration_s,requests,failures,req_per_s,bookings,bookings_per_s,p95_ms,hold_p95_ms,commits,aborts,abort_rate,retries,deadlocks,double_bookings
+GLOBAL,READ_COMMITTED,7,60,60.9,629,0,10.59,48,0.788,8800.0,9500.0,110,0,0.0,0,0,0
+FINE_GRAINED,READ_COMMITTED,1,60,60.7,647,0,10.88,46,0.758,8500.0,9500.0,104,0,0.0,0,0,0
+PESSIMISTIC_2PL,READ_COMMITTED,2,60,60.7,615,0,10.36,35,0.577,9000.0,9400.0,95,0,0.0,0,0,0
+OPTIMISTIC,READ_COMMITTED,9,60,60.7,620,0,10.45,38,0.626,8800.0,9800.0,98,0,0.0,0,0,0

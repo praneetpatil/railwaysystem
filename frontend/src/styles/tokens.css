@@ -1,0 +1,77 @@
+/* RailSeat design tokens (Block C). Values are space separated RGB so Tailwind can add alpha. */
+:root {
+  --primary: 55 48 163; /* #3730A3 indigo-800 */
+  --primary-hover: 49 46 129; /* #312E81 */
+  --primary-soft: 238 242 255; /* #EEF2FF */
+  --primary-fg: 255 255 255;
+  --accent: 245 158 11; /* #F59E0B: Tatkal badges and highlights only */
+
+  --bg: 248 250 252; /* #F8FAFC */
+  --surface: 255 255 255;
+  --border: 226 232 240; /* #E2E8F0 */
+  --text: 15 23 42; /* #0F172A */
+  --text-muted: 71 85 105; /* #475569 */
+
+  --success: 21 128 61; /* #15803D */
+  --warning: 180 83 9; /* #B45309 */
+  --danger: 185 28 28; /* #B91C1C */
+  --info: 29 78 216; /* #1D4ED8 */
+
+  /* seat legend: fill / border */
+  --seat-available: 220 252 231;
+  --seat-available-border: 22 163 74;
+  --seat-selected: 55 48 163;
+  --seat-selected-border: 49 46 129;
+  --seat-held: 254 243 199;
+  --seat-held-border: 217 119 6;
+  --seat-booked: 226 232 240;
+  --seat-booked-border: 148 163 184;
+  --seat-blocked: 241 245 249;
+  --seat-blocked-border: 203 213 225;
+}
+
+.dark {
+  --primary: 79 70 229; /* indigo-600: white text stays above 4.5:1 on the dark surface */
+  --primary-hover: 67 56 202;
+  --primary-soft: 30 27 75;
+  --accent: 245 158 11;
+
+  --bg: 11 17 32; /* #0B1120 */
+  --surface: 17 24 39; /* #111827 */
+  --border: 31 41 55; /* #1F2937 */
+  --text: 241 245 249; /* #F1F5F9 */
+  --text-muted: 148 163 184; /* #94A3B8 */
+
+  --success: 74 222 128;
+  --warning: 251 191 36;
+  --danger: 248 113 113;
+  --info: 96 165 250;
+
+  --seat-available: 20 83 45;
+  --seat-available-border: 34 197 94;
+  --seat-held: 120 53 15;
+  --seat-held-border: 245 158 11;
+  --seat-booked: 30 41 59;
+  --seat-booked-border: 100 116 139;
+  --seat-blocked: 15 23 42;
+  --seat-blocked-border: 51 65 85;
+}
+
+/* Printing: paper is white and browsers drop backgrounds, so always print with the light
+   theme, even when the dark theme is on (otherwise text prints pale grey and borders black). */
+@media print {
+  :root,
+  .dark {
+    --primary: 55 48 163;
+    --primary-soft: 238 242 255;
+    --bg: 255 255 255;
+    --surface: 255 255 255;
+    --border: 203 213 225; /* slate-300: a little darker than on screen so rules print */
+    --text: 15 23 42;
+    --text-muted: 71 85 105;
+    --success: 21 128 61;
+    --warning: 180 83 9;
+    --danger: 185 28 28;
+    --info: 29 78 216;
+  }
+}
