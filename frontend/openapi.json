@@ -1,0 +1,4212 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Railway Seat Allocation & Reservation API",
+        "version": "1.0.0",
+        "description": "Concurrent railway seat allocation and reservation system."
+    },
+    "paths": {
+        "/api/v1/auth/change-password/": {
+            "post": {
+                "operationId": "api_v1_auth_change_password_create",
+                "description": "Verify the old password, validate and set the new one.",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePassword"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePassword"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePassword"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/login/": {
+            "post": {
+                "operationId": "api_v1_auth_login_create",
+                "description": "Validate credentials, record a session row and return tokens.",
+                "summary": "Log in",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Login"
+                            },
+                            "examples": {
+                                "Login": {
+                                    "value": {
+                                        "email": "p1@rail.test",
+                                        "password": "Pass@123"
+                                    }
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Login"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Login"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenPair"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/logout/": {
+            "post": {
+                "operationId": "api_v1_auth_logout_create",
+                "description": "Blacklist the refresh token; 205 on success, 401 if invalid.",
+                "summary": "Log out",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RefreshIn"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RefreshIn"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RefreshIn"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "205": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/me/": {
+            "get": {
+                "operationId": "api_v1_auth_me_retrieve",
+                "description": "Return the profile.",
+                "summary": "Get my profile",
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "api_v1_auth_me_partial_update",
+                "description": "Partially update the profile and return it.",
+                "summary": "Update my profile",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedProfileUpdate"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedProfileUpdate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedProfileUpdate"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/refresh/": {
+            "post": {
+                "operationId": "api_v1_auth_refresh_create",
+                "description": "Exchange a refresh token for a new access/refresh pair (rotation + blacklist).",
+                "summary": "Rotate a refresh token",
+                "tags": [
+                    "auth"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TokenRefresh"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TokenRefresh"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TokenRefresh"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenRefresh"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/register/": {
+            "post": {
+                "operationId": "api_v1_auth_register_create",
+                "description": "Register, then issue an access/refresh pair.",
+                "summary": "Register a passenger",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Register"
+                            },
+                            "examples": {
+                                "Register": {
+                                    "value": {
+                                        "email": "asha@example.com",
+                                        "password": "Secret123",
+                                        "full_name": "Asha Rao",
+                                        "mobile": "9876543210",
+                                        "gender": "F",
+                                        "id_proof_type": "AADHAAR",
+                                        "id_proof_no": "123412341234"
+                                    }
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Register"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Register"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenPair"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/booking/bookings/": {
+            "get": {
+                "operationId": "api_v1_booking_bookings_list",
+                "description": "Paginated list with optional ``status`` and ``when`` filters.",
+                "summary": "My bookings (newest first)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "e.g. CONFIRMED, RAC"
+                    },
+                    {
+                        "in": "query",
+                        "name": "when",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "past",
+                                "upcoming"
+                            ]
+                        }
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/BookingListItem"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/booking/bookings/{pnr}/": {
+            "get": {
+                "operationId": "api_v1_booking_bookings_retrieve",
+                "description": "Full detail; other passengers get 403.",
+                "summary": "Booking detail",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "pnr",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookingDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/booking/bookings/{pnr}/cancel/": {
+            "post": {
+                "operationId": "api_v1_booking_bookings_cancel_create",
+                "description": "Cancel, refund and trigger promotion; 409 CHART_PREPARED after charting.",
+                "summary": "Cancel passengers (all when passenger_ids is omitted)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "pnr",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CancelRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CancelRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CancelRequest"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CancelResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/booking/bookings/{pnr}/cancel-preview/": {
+            "get": {
+                "operationId": "api_v1_booking_bookings_cancel_preview_list",
+                "description": "Charge and refund per passenger if cancelled now.",
+                "summary": "Refund preview",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "passenger_ids",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "comma separated"
+                    },
+                    {
+                        "in": "path",
+                        "name": "pnr",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/CancelPreviewRow"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/booking/bookings/{pnr}/ticket.pdf": {
+            "get": {
+                "operationId": "api_v1_booking_bookings_ticket.pdf_retrieve",
+                "description": "PDF bytes (cached an hour); 503 if the PDF engine is not installed.",
+                "summary": "E-ticket PDF",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "pnr",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/booking/holds/": {
+            "post": {
+                "operationId": "api_v1_booking_holds_create",
+                "description": "201 for a new hold, 200 when an Idempotency-Key replays an earlier one.",
+                "summary": "Hold berths for 10 minutes (explicit seats or auto-allocation)",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/HoldCreate"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/HoldCreate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/HoldCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Hold"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Hold"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/booking/holds/{hold_id}/": {
+            "get": {
+                "operationId": "api_v1_booking_holds_retrieve",
+                "description": "Return status and ``seconds_left`` (owner only).",
+                "summary": "Hold status and seconds left",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "hold_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HoldStatus"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "api_v1_booking_holds_destroy",
+                "description": "Release the hold and free its seats (owner only).",
+                "summary": "Release a hold",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "hold_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/booking/holds/{hold_id}/passengers/": {
+            "put": {
+                "operationId": "api_v1_booking_holds_passengers_update",
+                "description": "Same head count as the hold; keeps the berths and the remaining hold time.",
+                "summary": "Set the passengers of an active hold",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "hold_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/HoldPassengersUpdate"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/HoldPassengersUpdate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/HoldPassengersUpdate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HoldPassengersUpdate"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/booking/pnr-status/{pnr}/": {
+            "get": {
+                "operationId": "api_v1_booking_pnr_status_list",
+                "description": "Status per passenger from ``v_pnr_status``.",
+                "summary": "PNR status",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "pnr",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PnrStatusRow"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/booking/waitlist/": {
+            "post": {
+                "operationId": "api_v1_booking_waitlist_create",
+                "description": "Creates the booking with RAC / WL passengers (no seats are held).",
+                "summary": "Book RAC / waitlist positions",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/WaitlistCreate"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/WaitlistCreate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/WaitlistCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookingDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/catalog/fare/": {
+            "get": {
+                "operationId": "api_v1_catalog_fare_retrieve",
+                "description": "Fare for one passenger (age is accepted but does not change the amount).",
+                "summary": "Fare breakup for one passenger",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "age",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Accepted; children 5-11 pay full fare"
+                    },
+                    {
+                        "in": "query",
+                        "name": "class",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Travel class, e.g. SL"
+                    },
+                    {
+                        "in": "query",
+                        "name": "from",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Boarding station code, e.g. SBC"
+                    },
+                    {
+                        "in": "query",
+                        "name": "quota",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Quota, default GN"
+                    },
+                    {
+                        "in": "query",
+                        "name": "run_id",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "to",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Destination station code, e.g. UBL"
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Fare"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/catalog/runs/{run_id}/availability/": {
+            "get": {
+                "operationId": "api_v1_catalog_runs_availability_list",
+                "description": "Availability per class (or the one requested) for ``from -> to``.",
+                "summary": "Segment-aware availability for a run",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "class",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Travel class, e.g. SL"
+                    },
+                    {
+                        "in": "query",
+                        "name": "from",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Boarding station code, e.g. SBC"
+                    },
+                    {
+                        "in": "query",
+                        "name": "quota",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Quota, default GN"
+                    },
+                    {
+                        "in": "path",
+                        "name": "run_id",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9]+$"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "to",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Destination station code, e.g. UBL"
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Availability"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/catalog/stations/": {
+            "get": {
+                "operationId": "api_v1_catalog_stations_list",
+                "description": "Return up to 10 matching stations, exact code match first.",
+                "summary": "Station autocomplete (max 10)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Code prefix, name or city"
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Station"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/catalog/trains/{train_no}/": {
+            "get": {
+                "operationId": "api_v1_catalog_trains_retrieve",
+                "description": "Return the train and its ordered stops.",
+                "summary": "Train and its route",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "train_no",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9]{5}$"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TrainDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/catalog/trains/search/": {
+            "get": {
+                "operationId": "api_v1_catalog_trains_search_list",
+                "description": "Paginated search results.",
+                "summary": "Search trains with availability and fare per class",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "class",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Travel class, e.g. SL"
+                    },
+                    {
+                        "in": "query",
+                        "name": "date",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "Journey date at boarding"
+                    },
+                    {
+                        "in": "query",
+                        "name": "from",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Boarding station code, e.g. SBC"
+                    },
+                    {
+                        "in": "query",
+                        "name": "quota",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Quota, default GN"
+                    },
+                    {
+                        "in": "query",
+                        "name": "to",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Destination station code, e.g. UBL"
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SearchResult"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/concurrency/config/": {
+            "get": {
+                "operationId": "api_v1_concurrency_config_retrieve",
+                "description": "Return the active strategy and isolation level.",
+                "summary": "Active concurrency configuration",
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Config"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "api_v1_concurrency_config_update",
+                "description": "Switch at runtime (takes effect for the next transaction).",
+                "summary": "Switch strategy / isolation",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Config"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Config"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Config"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Config"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/concurrency/deadlocks/": {
+            "get": {
+                "operationId": "api_v1_concurrency_deadlocks_list",
+                "description": "Newest first, paginated.",
+                "summary": "Deadlock events",
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Deadlock"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/concurrency/live-waits/": {
+            "get": {
+                "operationId": "api_v1_concurrency_live_waits_retrieve",
+                "description": "Rows of the PostgreSQL view for the current database.",
+                "summary": "Live lock waits from PostgreSQL",
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/concurrency/lock-events/": {
+            "get": {
+                "operationId": "api_v1_concurrency_lock_events_list",
+                "description": "Newest first, paginated.",
+                "summary": "Lock events",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "since",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "txn_id",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/LockEvent"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/inventory/admin/runs/": {
+            "get": {
+                "operationId": "api_v1_inventory_admin_runs_list",
+                "description": "Paginated runs filtered by ``status`` and journey ``date``.",
+                "summary": "List runs (admin)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "date",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/RunAdmin"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/inventory/admin/runs/{run_id}/open/": {
+            "post": {
+                "operationId": "api_v1_inventory_admin_runs_open_create",
+                "description": "SCHEDULED -> OPEN (idempotent for OPEN runs).",
+                "summary": "Open a run (admin)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "run_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RunAdmin"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/inventory/admin/runs/{run_id}/seats/block/": {
+            "post": {
+                "operationId": "api_v1_inventory_admin_runs_seats_block_create",
+                "description": "AVAILABLE -> BLOCKED.",
+                "summary": "Block seats",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "run_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Block"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Block"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Block"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/inventory/admin/runs/{run_id}/seats/unblock/": {
+            "post": {
+                "operationId": "api_v1_inventory_admin_runs_seats_unblock_create",
+                "description": "BLOCKED -> AVAILABLE.",
+                "summary": "Unblock seats",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "run_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Block"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Block"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Block"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/inventory/runs/{run_id}/coaches/": {
+            "get": {
+                "operationId": "api_v1_inventory_runs_coaches_list",
+                "description": "List coaches (optionally one class) for ``from -> to``.",
+                "summary": "Coaches with available berth counts",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "class",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "from",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Boarding station code"
+                    },
+                    {
+                        "in": "path",
+                        "name": "run_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "to",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Destination station code"
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Coach"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/inventory/runs/{run_id}/coaches/{run_coach_id}/seatmap/": {
+            "get": {
+                "operationId": "api_v1_inventory_runs_coaches_seatmap_retrieve",
+                "description": "Aggregated status per berth; ``is_mine`` is set when a valid token is sent.",
+                "summary": "Seat map of a coach for a journey",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "from",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Boarding station code"
+                    },
+                    {
+                        "in": "path",
+                        "name": "run_coach_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "run_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "to",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Destination station code"
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SeatMap"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/monitoring/alerts/": {
+            "get": {
+                "operationId": "api_v1_monitoring_alerts_list",
+                "description": "Paginated alerts.",
+                "summary": "List alerts (open=true: not acknowledged)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "open",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Alert"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/monitoring/alerts/{alert_id}/ack/": {
+            "post": {
+                "operationId": "api_v1_monitoring_alerts_ack_create",
+                "description": "Idempotent: an already acknowledged alert is returned unchanged.",
+                "summary": "Acknowledge an alert",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "alert_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Alert"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/monitoring/invariants/": {
+            "get": {
+                "operationId": "api_v1_monitoring_invariants_list",
+                "description": "Paginated violations.",
+                "summary": "List invariant violations (open=true: unresolved)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "open",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/InvariantViolation"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/monitoring/invariants/run/": {
+            "post": {
+                "operationId": "api_v1_monitoring_invariants_run_create",
+                "description": "Check, record, alert and auto-resolve; returns the counts.",
+                "summary": "Run all invariant checks",
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CheckRun"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/monitoring/snapshots/": {
+            "get": {
+                "operationId": "api_v1_monitoring_snapshots_list",
+                "description": "Snapshots in ascending order.",
+                "summary": "Metric snapshots since a time (default: last 15 minutes, max 500)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "since",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Snapshot"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/monitoring/summary/": {
+            "get": {
+                "operationId": "api_v1_monitoring_summary_retrieve",
+                "description": "Throughput, p95 latency, abort rate, deadlocks, holds, backlog, open alerts.",
+                "summary": "Monitoring summary (last 15 minutes)",
+                "tags": [
+                    "api"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Summary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/fake/complete/": {
+            "post": {
+                "operationId": "api_v1_payments_fake_complete_create",
+                "description": "``success`` confirms the booking, ``fail`` releases the hold.",
+                "summary": "Fake mode: simulate the payment outcome",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FakeComplete"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FakeComplete"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FakeComplete"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/order/": {
+            "post": {
+                "operationId": "api_v1_payments_order_create",
+                "description": "Order for an ACTIVE hold with at least 30 seconds left.",
+                "summary": "Create a payment order",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateOrder"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateOrder"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateOrder"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Order"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/verify/": {
+            "post": {
+                "operationId": "api_v1_payments_verify_create",
+                "description": "Signature check, then the same handler as the webhook.",
+                "summary": "Verify a payment",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Verify"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Verify"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Verify"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/webhook/": {
+            "post": {
+                "operationId": "api_v1_payments_webhook_create",
+                "description": "400 on a bad signature; 200 for processed, duplicate and ignored events.",
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": {}
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/healthz": {
+            "get": {
+                "operationId": "healthz_retrieve",
+                "description": "Real DB and Redis checks; 200 when both are ok, otherwise 503.",
+                "summary": "Health check",
+                "tags": [
+                    "healthz"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "db": {
+                                            "type": "string"
+                                        },
+                                        "redis": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Alert": {
+                "type": "object",
+                "description": "An alert.",
+                "properties": {
+                    "alert_id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "severity": {
+                        "$ref": "#/components/schemas/SeverityEnum"
+                    },
+                    "source": {
+                        "$ref": "#/components/schemas/SourceEnum"
+                    },
+                    "message": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "ref_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 40
+                    },
+                    "raised_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "acknowledged_by_email": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "acknowledged_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "acknowledged_by_email",
+                    "alert_id",
+                    "message",
+                    "raised_at",
+                    "severity",
+                    "source"
+                ]
+            },
+            "Availability": {
+                "type": "object",
+                "description": "Availability answer.",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/AvailabilityStatusEnum"
+                    },
+                    "available": {
+                        "type": "integer"
+                    },
+                    "rac": {
+                        "type": "integer"
+                    },
+                    "wl": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "available",
+                    "rac",
+                    "status",
+                    "wl"
+                ]
+            },
+            "AvailabilityStatusEnum": {
+                "enum": [
+                    "AVAILABLE",
+                    "RAC",
+                    "WL",
+                    "REGRET"
+                ],
+                "type": "string",
+                "description": "* `AVAILABLE` - AVAILABLE\n* `RAC` - RAC\n* `WL` - WL\n* `REGRET` - REGRET"
+            },
+            "Berth": {
+                "type": "object",
+                "description": "One berth in a seat map.",
+                "properties": {
+                    "seat_id": {
+                        "type": "integer"
+                    },
+                    "berth_no": {
+                        "type": "integer"
+                    },
+                    "berth_type": {
+                        "type": "string"
+                    },
+                    "compartment_no": {
+                        "type": "integer"
+                    },
+                    "quota_code": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/BerthStatusEnum"
+                    },
+                    "hold_expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "is_mine": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "berth_no",
+                    "berth_type",
+                    "compartment_no",
+                    "hold_expires_at",
+                    "is_mine",
+                    "quota_code",
+                    "seat_id",
+                    "status"
+                ]
+            },
+            "BerthPreferenceEnum": {
+                "enum": [
+                    "LB",
+                    "MB",
+                    "UB",
+                    "SL",
+                    "SU",
+                    "WS",
+                    "AS",
+                    "NONE"
+                ],
+                "type": "string",
+                "description": "* `LB` - Lb\n* `MB` - Mb\n* `UB` - Ub\n* `SL` - Sl\n* `SU` - Su\n* `WS` - Ws\n* `AS` - As\n* `NONE` - None"
+            },
+            "BerthStatusEnum": {
+                "enum": [
+                    "AVAILABLE",
+                    "HELD",
+                    "BOOKED",
+                    "BLOCKED"
+                ],
+                "type": "string",
+                "description": "* `AVAILABLE` - Available\n* `HELD` - Held\n* `BOOKED` - Booked\n* `BLOCKED` - Blocked"
+            },
+            "BlankEnum": {
+                "enum": [
+                    ""
+                ]
+            },
+            "Block": {
+                "type": "object",
+                "description": "Body for block / unblock.",
+                "properties": {
+                    "seat_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "maxItems": 500,
+                        "minItems": 1
+                    },
+                    "reason": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "from_seq": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "to_seq": {
+                        "type": "integer",
+                        "minimum": 2
+                    }
+                },
+                "required": [
+                    "reason",
+                    "seat_ids"
+                ]
+            },
+            "BookingDetail": {
+                "type": "object",
+                "description": "GET /booking/bookings/{pnr}.",
+                "properties": {
+                    "pnr": {
+                        "type": "string"
+                    },
+                    "booking_status": {
+                        "type": "string"
+                    },
+                    "train_no": {
+                        "type": "string"
+                    },
+                    "train_name": {
+                        "type": "string"
+                    },
+                    "train_type": {
+                        "type": "string"
+                    },
+                    "journey_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "class_code": {
+                        "type": "string"
+                    },
+                    "quota_code": {
+                        "type": "string"
+                    },
+                    "from_station": {
+                        "$ref": "#/components/schemas/StationRef"
+                    },
+                    "to_station": {
+                        "$ref": "#/components/schemas/StationRef"
+                    },
+                    "distance_km": {
+                        "type": "integer"
+                    },
+                    "pax_count": {
+                        "type": "integer"
+                    },
+                    "total_fare": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "channel": {
+                        "type": "string"
+                    },
+                    "booked_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "passengers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BookingPassenger"
+                        }
+                    }
+                },
+                "required": [
+                    "booked_at",
+                    "booking_status",
+                    "channel",
+                    "class_code",
+                    "distance_km",
+                    "from_station",
+                    "journey_date",
+                    "passengers",
+                    "pax_count",
+                    "pnr",
+                    "quota_code",
+                    "to_station",
+                    "total_fare",
+                    "train_name",
+                    "train_no",
+                    "train_type"
+                ]
+            },
+            "BookingListItem": {
+                "type": "object",
+                "description": "Row of GET /booking/bookings.",
+                "properties": {
+                    "pnr": {
+                        "type": "string"
+                    },
+                    "train_no": {
+                        "type": "string"
+                    },
+                    "train_name": {
+                        "type": "string"
+                    },
+                    "journey_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "class_code": {
+                        "type": "string"
+                    },
+                    "quota_code": {
+                        "type": "string"
+                    },
+                    "from_station": {
+                        "type": "string"
+                    },
+                    "to_station": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "pax_count": {
+                        "type": "integer"
+                    },
+                    "booking_status": {
+                        "type": "string"
+                    },
+                    "total_fare": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "booked_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "passengers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PassengerStatus"
+                        }
+                    }
+                },
+                "required": [
+                    "booked_at",
+                    "booking_status",
+                    "class_code",
+                    "from_station",
+                    "journey_date",
+                    "passengers",
+                    "pax_count",
+                    "pnr",
+                    "quota_code",
+                    "to_station",
+                    "total_fare",
+                    "train_name",
+                    "train_no"
+                ]
+            },
+            "BookingPassenger": {
+                "type": "object",
+                "description": "Passenger row of a booking.",
+                "properties": {
+                    "passenger_id": {
+                        "type": "integer"
+                    },
+                    "pax_seq": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "age": {
+                        "type": "integer"
+                    },
+                    "gender": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "Current status, e.g. CNF, RAC/5, WL/12, CAN"
+                    },
+                    "booking_status": {
+                        "type": "string"
+                    },
+                    "coach": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "berth_no": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "berth_type": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "seat_label": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "fare": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    }
+                },
+                "required": [
+                    "age",
+                    "berth_no",
+                    "berth_type",
+                    "booking_status",
+                    "coach",
+                    "fare",
+                    "gender",
+                    "name",
+                    "passenger_id",
+                    "pax_seq",
+                    "seat_label",
+                    "status"
+                ]
+            },
+            "CancelPreviewRow": {
+                "type": "object",
+                "description": "Refund estimate for one passenger.",
+                "properties": {
+                    "passenger_id": {
+                        "type": "integer"
+                    },
+                    "pax_seq": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "fare": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "cancellation_charge": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "refund_amount": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "rule": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "cancellation_charge",
+                    "fare",
+                    "name",
+                    "passenger_id",
+                    "pax_seq",
+                    "refund_amount",
+                    "rule",
+                    "status"
+                ]
+            },
+            "CancelRequest": {
+                "type": "object",
+                "description": "Body of POST /bookings/{pnr}/cancel.",
+                "properties": {
+                    "passenger_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    "reason": {
+                        "type": "string",
+                        "maxLength": 255
+                    }
+                }
+            },
+            "CancelResult": {
+                "type": "object",
+                "description": "Response of the cancel endpoint.",
+                "properties": {
+                    "pnr": {
+                        "type": "string"
+                    },
+                    "booking_status": {
+                        "type": "string"
+                    },
+                    "passengers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CancelledPassenger"
+                        }
+                    }
+                },
+                "required": [
+                    "booking_status",
+                    "passengers",
+                    "pnr"
+                ]
+            },
+            "CancelledPassenger": {
+                "type": "object",
+                "description": "One cancelled passenger.",
+                "properties": {
+                    "passenger_id": {
+                        "type": "integer"
+                    },
+                    "pax_seq": {
+                        "type": "integer"
+                    },
+                    "status_before": {
+                        "type": "string"
+                    },
+                    "freed_seat_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "cancellation_id": {
+                        "type": "integer"
+                    },
+                    "cancellation_charge": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "refund_amount": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "refund_id": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "cancellation_charge",
+                    "cancellation_id",
+                    "freed_seat_id",
+                    "passenger_id",
+                    "pax_seq",
+                    "refund_amount",
+                    "refund_id",
+                    "status_before"
+                ]
+            },
+            "ChangePassword": {
+                "type": "object",
+                "description": "Input for POST change-password.",
+                "properties": {
+                    "old_password": {
+                        "type": "string",
+                        "writeOnly": true
+                    },
+                    "new_password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "maxLength": 128,
+                        "minLength": 8
+                    }
+                },
+                "required": [
+                    "new_password",
+                    "old_password"
+                ]
+            },
+            "CheckRun": {
+                "type": "object",
+                "description": "Result of POST /monitoring/invariants/run.",
+                "properties": {
+                    "found": {
+                        "type": "integer"
+                    },
+                    "new": {
+                        "type": "integer"
+                    },
+                    "alerts": {
+                        "type": "integer"
+                    },
+                    "resolved": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "alerts",
+                    "found",
+                    "new",
+                    "resolved"
+                ]
+            },
+            "ClassOption": {
+                "type": "object",
+                "description": "One class chip in search results.",
+                "properties": {
+                    "class_code": {
+                        "type": "string"
+                    },
+                    "fare": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    },
+                    "availability": {
+                        "$ref": "#/components/schemas/Availability"
+                    }
+                },
+                "required": [
+                    "availability",
+                    "class_code",
+                    "fare"
+                ]
+            },
+            "Coach": {
+                "type": "object",
+                "description": "Coach with free berths for the journey.",
+                "properties": {
+                    "run_coach_id": {
+                        "type": "integer"
+                    },
+                    "coach_label": {
+                        "type": "string"
+                    },
+                    "class_code": {
+                        "type": "string"
+                    },
+                    "available_count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "available_count",
+                    "class_code",
+                    "coach_label",
+                    "run_coach_id"
+                ]
+            },
+            "Config": {
+                "type": "object",
+                "description": "Strategy and isolation level.",
+                "properties": {
+                    "strategy": {
+                        "$ref": "#/components/schemas/StrategyEnum"
+                    },
+                    "isolation": {
+                        "$ref": "#/components/schemas/IsolationEnum"
+                    }
+                },
+                "required": [
+                    "isolation",
+                    "strategy"
+                ]
+            },
+            "CreateOrder": {
+                "type": "object",
+                "description": "Body of POST /payments/order.",
+                "properties": {
+                    "hold_id": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "method": {
+                        "$ref": "#/components/schemas/MethodEnum"
+                    }
+                },
+                "required": [
+                    "hold_id",
+                    "method"
+                ]
+            },
+            "Deadlock": {
+                "type": "object",
+                "description": "A detected deadlock.",
+                "properties": {
+                    "deadlock_id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "detected_by": {
+                        "$ref": "#/components/schemas/DetectedByEnum"
+                    },
+                    "cycle_txns": {},
+                    "cycle_resources": {
+                        "nullable": true
+                    },
+                    "victim_txn_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "victim_retried": {
+                        "type": "boolean"
+                    },
+                    "detected_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "cycle_txns",
+                    "deadlock_id",
+                    "detected_at",
+                    "detected_by",
+                    "victim_txn_id"
+                ]
+            },
+            "DetectedByEnum": {
+                "enum": [
+                    "APP_WAIT_FOR_GRAPH",
+                    "POSTGRES"
+                ],
+                "type": "string",
+                "description": "* `APP_WAIT_FOR_GRAPH` - App Wait For Graph\n* `POSTGRES` - Postgres"
+            },
+            "EventTypeEnum": {
+                "enum": [
+                    "REQUEST",
+                    "GRANTED",
+                    "RELEASED",
+                    "TIMEOUT",
+                    "ABORTED"
+                ],
+                "type": "string",
+                "description": "* `REQUEST` - Request\n* `GRANTED` - Granted\n* `RELEASED` - Released\n* `TIMEOUT` - Timeout\n* `ABORTED` - Aborted"
+            },
+            "FakeComplete": {
+                "type": "object",
+                "description": "Body of POST /payments/fake/complete.",
+                "properties": {
+                    "payment_id": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "outcome": {
+                        "$ref": "#/components/schemas/OutcomeEnum"
+                    }
+                },
+                "required": [
+                    "payment_id"
+                ]
+            },
+            "Fare": {
+                "type": "object",
+                "description": "Fare breakup for one passenger.",
+                "properties": {
+                    "distance_km": {
+                        "type": "integer"
+                    },
+                    "base": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "reservation_fee": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "superfast_charge": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "tatkal_charge": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "gst": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "total": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    }
+                },
+                "required": [
+                    "base",
+                    "distance_km",
+                    "gst",
+                    "reservation_fee",
+                    "superfast_charge",
+                    "tatkal_charge",
+                    "total"
+                ]
+            },
+            "FareBreakup": {
+                "type": "object",
+                "description": "Per-passenger fare components.",
+                "properties": {
+                    "base": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "reservation_fee": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "superfast_charge": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "tatkal_charge": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "gst": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "total": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    }
+                },
+                "required": [
+                    "base",
+                    "gst",
+                    "reservation_fee",
+                    "superfast_charge",
+                    "tatkal_charge",
+                    "total"
+                ]
+            },
+            "FareQuote": {
+                "type": "object",
+                "description": "Fare quote for the whole group.",
+                "properties": {
+                    "per_passenger": {
+                        "$ref": "#/components/schemas/FareBreakup"
+                    },
+                    "pax_count": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    }
+                },
+                "required": [
+                    "pax_count",
+                    "per_passenger",
+                    "total"
+                ]
+            },
+            "GenderEnum": {
+                "enum": [
+                    "M",
+                    "F",
+                    "T"
+                ],
+                "type": "string",
+                "description": "* `M` - M\n* `F` - F\n* `T` - T"
+            },
+            "HeldSeat": {
+                "type": "object",
+                "description": "A held berth.",
+                "properties": {
+                    "seat_id": {
+                        "type": "integer"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "berth_type": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "berth_type",
+                    "label",
+                    "seat_id"
+                ]
+            },
+            "Hold": {
+                "type": "object",
+                "description": "Response of POST /booking/holds.",
+                "properties": {
+                    "hold_id": {
+                        "type": "integer"
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "seats": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HeldSeat"
+                        }
+                    },
+                    "fare_quote": {
+                        "$ref": "#/components/schemas/FareQuote"
+                    },
+                    "passengers": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        }
+                    }
+                },
+                "required": [
+                    "expires_at",
+                    "fare_quote",
+                    "hold_id",
+                    "passengers",
+                    "seats"
+                ]
+            },
+            "HoldCreate": {
+                "type": "object",
+                "description": "Body of POST /booking/holds.",
+                "properties": {
+                    "run_id": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "from_station": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z]{1,5}$"
+                    },
+                    "to_station": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z]{1,5}$"
+                    },
+                    "class_code": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9]{1,3}$"
+                    },
+                    "quota_code": {
+                        "type": "string",
+                        "default": "GN",
+                        "pattern": "^[A-Za-z]{1,3}$"
+                    },
+                    "seat_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "maxItems": 6
+                    },
+                    "auto_allocate": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "passengers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HoldPassenger"
+                        }
+                    }
+                },
+                "required": [
+                    "class_code",
+                    "from_station",
+                    "passengers",
+                    "run_id",
+                    "to_station"
+                ]
+            },
+            "HoldPassenger": {
+                "type": "object",
+                "description": "One passenger of a hold. Ages below 5 are rejected (the schema requires 5-125).",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "age": {
+                        "type": "integer",
+                        "maximum": 125,
+                        "minimum": 5
+                    },
+                    "gender": {
+                        "$ref": "#/components/schemas/GenderEnum"
+                    },
+                    "berth_preference": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/BerthPreferenceEnum"
+                            }
+                        ],
+                        "default": "NONE"
+                    },
+                    "concession_code": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 10
+                    }
+                },
+                "required": [
+                    "age",
+                    "gender",
+                    "name"
+                ]
+            },
+            "HoldPassengersUpdate": {
+                "type": "object",
+                "description": "Body of PUT /booking/holds/{id}/passengers/.",
+                "properties": {
+                    "passengers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HoldPassenger"
+                        }
+                    }
+                },
+                "required": [
+                    "passengers"
+                ]
+            },
+            "HoldStatus": {
+                "type": "object",
+                "description": "Response of GET /booking/holds/{id}.",
+                "properties": {
+                    "hold_id": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "seconds_left": {
+                        "type": "integer"
+                    },
+                    "seats": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HeldSeat"
+                        }
+                    },
+                    "run_id": {
+                        "type": "integer"
+                    },
+                    "train_no": {
+                        "type": "string"
+                    },
+                    "train_name": {
+                        "type": "string"
+                    },
+                    "journey_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "from_station": {
+                        "type": "string"
+                    },
+                    "to_station": {
+                        "type": "string"
+                    },
+                    "class_code": {
+                        "type": "string"
+                    },
+                    "quota_code": {
+                        "type": "string"
+                    },
+                    "passengers": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        }
+                    },
+                    "fare_quote": {
+                        "$ref": "#/components/schemas/FareQuote"
+                    }
+                },
+                "required": [
+                    "class_code",
+                    "expires_at",
+                    "fare_quote",
+                    "from_station",
+                    "hold_id",
+                    "journey_date",
+                    "passengers",
+                    "quota_code",
+                    "run_id",
+                    "seats",
+                    "seconds_left",
+                    "status",
+                    "to_station",
+                    "train_name",
+                    "train_no"
+                ]
+            },
+            "IdProofTypeEnum": {
+                "enum": [
+                    "AADHAAR",
+                    "PAN",
+                    "PASSPORT",
+                    "VOTER_ID",
+                    "DL"
+                ],
+                "type": "string",
+                "description": "* `AADHAAR` - Aadhaar\n* `PAN` - Pan\n* `PASSPORT` - Passport\n* `VOTER_ID` - Voter Id\n* `DL` - Dl"
+            },
+            "InvariantCodeEnum": {
+                "enum": [
+                    "DOUBLE_BOOKING",
+                    "CAPACITY_MISMATCH",
+                    "ORPHAN_HOLD",
+                    "WL_ORDER_BROKEN",
+                    "CNF_WITHOUT_SEAT"
+                ],
+                "type": "string",
+                "description": "* `DOUBLE_BOOKING` - Double Booking\n* `CAPACITY_MISMATCH` - Capacity Mismatch\n* `ORPHAN_HOLD` - Orphan Hold\n* `WL_ORDER_BROKEN` - Wl Order Broken\n* `CNF_WITHOUT_SEAT` - Cnf Without Seat"
+            },
+            "InvariantViolation": {
+                "type": "object",
+                "description": "An invariant violation.",
+                "properties": {
+                    "violation_id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "invariant_code": {
+                        "$ref": "#/components/schemas/InvariantCodeEnum"
+                    },
+                    "run_id": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": -9223372036854775808,
+                        "format": "int64",
+                        "nullable": true
+                    },
+                    "details": {},
+                    "detected_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "resolved": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "details",
+                    "detected_at",
+                    "invariant_code",
+                    "violation_id"
+                ]
+            },
+            "IsolationEnum": {
+                "enum": [
+                    "READ_COMMITTED",
+                    "REPEATABLE_READ",
+                    "SERIALIZABLE"
+                ],
+                "type": "string",
+                "description": "* `READ_COMMITTED` - Read Committed\n* `REPEATABLE_READ` - Repeatable Read\n* `SERIALIZABLE` - Serializable"
+            },
+            "LockEvent": {
+                "type": "object",
+                "description": "A lock event.",
+                "properties": {
+                    "lock_event_id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "txn_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "resource_key": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "event_type": {
+                        "$ref": "#/components/schemas/EventTypeEnum"
+                    },
+                    "wait_ms": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": -2147483648,
+                        "nullable": true
+                    },
+                    "thread_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 40
+                    },
+                    "event_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "event_at",
+                    "event_type",
+                    "lock_event_id",
+                    "resource_key",
+                    "txn_id"
+                ]
+            },
+            "Login": {
+                "type": "object",
+                "description": "Login: adds ``role`` and ``full_name`` claims and returns the user.",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "writeOnly": true
+                    },
+                    "password": {
+                        "type": "string",
+                        "writeOnly": true
+                    }
+                },
+                "required": [
+                    "email",
+                    "password"
+                ]
+            },
+            "MethodEnum": {
+                "enum": [
+                    "UPI",
+                    "CARD",
+                    "NETBANKING",
+                    "WALLET",
+                    "CASH"
+                ],
+                "type": "string",
+                "description": "* `UPI` - Upi\n* `CARD` - Card\n* `NETBANKING` - Netbanking\n* `WALLET` - Wallet\n* `CASH` - Cash"
+            },
+            "NullEnum": {
+                "enum": [
+                    null
+                ]
+            },
+            "Order": {
+                "type": "object",
+                "description": "Response of POST /payments/order.",
+                "properties": {
+                    "payment_id": {
+                        "type": "integer"
+                    },
+                    "order_id": {
+                        "type": "string"
+                    },
+                    "amount_paise": {
+                        "type": "integer"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "key_id": {
+                        "type": "string"
+                    },
+                    "prefill": {
+                        "$ref": "#/components/schemas/Prefill"
+                    }
+                },
+                "required": [
+                    "amount_paise",
+                    "currency",
+                    "key_id",
+                    "order_id",
+                    "payment_id",
+                    "prefill"
+                ]
+            },
+            "OutcomeEnum": {
+                "enum": [
+                    "success",
+                    "fail"
+                ],
+                "type": "string",
+                "description": "* `success` - success\n* `fail` - fail"
+            },
+            "PassengerStatus": {
+                "type": "object",
+                "description": "Name and current status (\"CNF\", \"RAC/2\", \"WL/7\", \"CAN\") of one passenger.",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "status"
+                ]
+            },
+            "PatchedProfileUpdate": {
+                "type": "object",
+                "description": "PATCH me: email and role are not editable.",
+                "properties": {
+                    "full_name": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "mobile": {
+                        "type": "string",
+                        "maxLength": 10
+                    },
+                    "gender": {
+                        "$ref": "#/components/schemas/GenderEnum"
+                    },
+                    "date_of_birth": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "id_proof_type": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdProofTypeEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/BlankEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "id_proof_no": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 30
+                    }
+                }
+            },
+            "PaymentResult": {
+                "type": "object",
+                "description": "Outcome of verify / fake-complete.",
+                "properties": {
+                    "payment_id": {
+                        "type": "integer"
+                    },
+                    "payment_status": {
+                        "type": "string"
+                    },
+                    "pnr": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "booking_status": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "booking_status",
+                    "payment_id",
+                    "payment_status",
+                    "pnr"
+                ]
+            },
+            "PnrStatusRow": {
+                "type": "object",
+                "description": "One passenger of GET /booking/pnr-status/{pnr}.",
+                "properties": {
+                    "pnr": {
+                        "type": "string"
+                    },
+                    "train_no": {
+                        "type": "string"
+                    },
+                    "train_name": {
+                        "type": "string"
+                    },
+                    "journey_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "class_code": {
+                        "type": "string"
+                    },
+                    "quota_code": {
+                        "type": "string"
+                    },
+                    "pax_seq": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "age": {
+                        "type": "integer"
+                    },
+                    "gender": {
+                        "type": "string"
+                    },
+                    "booking_status": {
+                        "type": "string"
+                    },
+                    "current_status": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "age",
+                    "booking_status",
+                    "class_code",
+                    "current_status",
+                    "gender",
+                    "journey_date",
+                    "name",
+                    "pax_seq",
+                    "pnr",
+                    "quota_code",
+                    "train_name",
+                    "train_no"
+                ]
+            },
+            "Prefill": {
+                "type": "object",
+                "description": "Checkout prefill.",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "contact": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "contact",
+                    "email",
+                    "name"
+                ]
+            },
+            "RefreshIn": {
+                "type": "object",
+                "description": "Input holding a refresh token.",
+                "properties": {
+                    "refresh": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "refresh"
+                ]
+            },
+            "Register": {
+                "type": "object",
+                "description": "Input for POST register.",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 120
+                    },
+                    "password": {
+                        "type": "string",
+                        "writeOnly": true,
+                        "maxLength": 128,
+                        "minLength": 8
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "mobile": {
+                        "type": "string",
+                        "maxLength": 10
+                    },
+                    "gender": {
+                        "$ref": "#/components/schemas/GenderEnum"
+                    },
+                    "date_of_birth": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "id_proof_type": {
+                        "$ref": "#/components/schemas/IdProofTypeEnum"
+                    },
+                    "id_proof_no": {
+                        "type": "string",
+                        "maxLength": 30
+                    }
+                },
+                "required": [
+                    "email",
+                    "full_name",
+                    "gender",
+                    "mobile",
+                    "password"
+                ]
+            },
+            "RunAdmin": {
+                "type": "object",
+                "description": "Run row for the admin console.",
+                "properties": {
+                    "run_id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "train_no": {
+                        "type": "string"
+                    },
+                    "train_name": {
+                        "type": "string"
+                    },
+                    "journey_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "run_status": {
+                        "$ref": "#/components/schemas/RunStatusEnum"
+                    },
+                    "booking_opens_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "chart_prepared": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "booking_opens_at",
+                    "journey_date",
+                    "run_id",
+                    "train_name",
+                    "train_no"
+                ]
+            },
+            "RunStatusEnum": {
+                "enum": [
+                    "SCHEDULED",
+                    "OPEN",
+                    "CHARTED",
+                    "DEPARTED",
+                    "CANCELLED"
+                ],
+                "type": "string",
+                "description": "* `SCHEDULED` - Scheduled\n* `OPEN` - Open\n* `CHARTED` - Charted\n* `DEPARTED` - Departed\n* `CANCELLED` - Cancelled"
+            },
+            "SearchResult": {
+                "type": "object",
+                "description": "One train in search results.",
+                "properties": {
+                    "run_id": {
+                        "type": "integer"
+                    },
+                    "train_no": {
+                        "type": "string"
+                    },
+                    "train_name": {
+                        "type": "string"
+                    },
+                    "train_type": {
+                        "type": "string"
+                    },
+                    "journey_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "duration_minutes": {
+                        "type": "integer"
+                    },
+                    "distance_km": {
+                        "type": "integer"
+                    },
+                    "running_days": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "classes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ClassOption"
+                        }
+                    }
+                },
+                "required": [
+                    "classes",
+                    "distance_km",
+                    "duration_minutes",
+                    "journey_date",
+                    "run_id",
+                    "running_days",
+                    "train_name",
+                    "train_no",
+                    "train_type"
+                ]
+            },
+            "SeatMap": {
+                "type": "object",
+                "description": "Seat map response.",
+                "properties": {
+                    "run_id": {
+                        "type": "integer"
+                    },
+                    "run_coach_id": {
+                        "type": "integer"
+                    },
+                    "coach_label": {
+                        "type": "string"
+                    },
+                    "class_code": {
+                        "type": "string"
+                    },
+                    "berths": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Berth"
+                        }
+                    },
+                    "from_seq": {
+                        "type": "integer"
+                    },
+                    "to_seq": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "berths",
+                    "class_code",
+                    "coach_label",
+                    "from_seq",
+                    "run_coach_id",
+                    "run_id",
+                    "to_seq"
+                ]
+            },
+            "SeverityEnum": {
+                "enum": [
+                    "INFO",
+                    "WARNING",
+                    "CRITICAL"
+                ],
+                "type": "string",
+                "description": "* `INFO` - Info\n* `WARNING` - Warning\n* `CRITICAL` - Critical"
+            },
+            "Snapshot": {
+                "type": "object",
+                "description": "One metrics snapshot (a point on the live chart).",
+                "properties": {
+                    "snapshot_id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "captured_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "throughput_tps": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "latency_p50_ms": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    },
+                    "latency_p95_ms": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    },
+                    "latency_p99_ms": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    },
+                    "avg_lock_wait_ms": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "nullable": true
+                    },
+                    "active_holds": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": -2147483648,
+                        "nullable": true
+                    },
+                    "queue_depth": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": -2147483648,
+                        "nullable": true
+                    },
+                    "commits": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": -2147483648,
+                        "nullable": true
+                    },
+                    "aborts": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": -2147483648,
+                        "nullable": true
+                    },
+                    "deadlocks": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": -2147483648,
+                        "nullable": true
+                    },
+                    "active_threads": {
+                        "type": "integer",
+                        "maximum": 32767,
+                        "minimum": -32768,
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "captured_at",
+                    "snapshot_id",
+                    "throughput_tps"
+                ]
+            },
+            "SourceEnum": {
+                "enum": [
+                    "INVARIANT",
+                    "DEADLOCK",
+                    "LATENCY",
+                    "HOLD_STUCK",
+                    "QUEUE_BACKLOG",
+                    "SYSTEM"
+                ],
+                "type": "string",
+                "description": "* `INVARIANT` - Invariant\n* `DEADLOCK` - Deadlock\n* `LATENCY` - Latency\n* `HOLD_STUCK` - Hold Stuck\n* `QUEUE_BACKLOG` - Queue Backlog\n* `SYSTEM` - System"
+            },
+            "Station": {
+                "type": "object",
+                "description": "Autocomplete item.",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "state": {
+                        "type": "string",
+                        "maxLength": 60
+                    }
+                },
+                "required": [
+                    "city",
+                    "code",
+                    "name",
+                    "state"
+                ]
+            },
+            "StationRef": {
+                "type": "object",
+                "description": "Boarding or destination station of a booking.",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "departure": {
+                        "type": "string",
+                        "format": "time",
+                        "nullable": true
+                    },
+                    "arrival": {
+                        "type": "string",
+                        "format": "time",
+                        "nullable": true
+                    },
+                    "day_offset": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "code",
+                    "day_offset",
+                    "name"
+                ]
+            },
+            "Stop": {
+                "type": "object",
+                "description": "One stop of a train's route.",
+                "properties": {
+                    "stop_seq": {
+                        "type": "integer",
+                        "maximum": 32767,
+                        "minimum": -32768
+                    },
+                    "station_code": {
+                        "type": "string"
+                    },
+                    "station_name": {
+                        "type": "string"
+                    },
+                    "arrival_time": {
+                        "type": "string",
+                        "format": "time",
+                        "nullable": true
+                    },
+                    "departure_time": {
+                        "type": "string",
+                        "format": "time",
+                        "nullable": true
+                    },
+                    "day_offset": {
+                        "type": "integer",
+                        "maximum": 32767,
+                        "minimum": -32768
+                    },
+                    "distance_km": {
+                        "type": "integer",
+                        "maximum": 32767,
+                        "minimum": -32768
+                    },
+                    "platform_no": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 5
+                    }
+                },
+                "required": [
+                    "distance_km",
+                    "station_code",
+                    "station_name",
+                    "stop_seq"
+                ]
+            },
+            "StrategyEnum": {
+                "enum": [
+                    "GLOBAL",
+                    "FINE_GRAINED",
+                    "PESSIMISTIC_2PL",
+                    "OPTIMISTIC"
+                ],
+                "type": "string",
+                "description": "* `GLOBAL` - Global\n* `FINE_GRAINED` - Fine Grained\n* `PESSIMISTIC_2PL` - Pessimistic 2Pl\n* `OPTIMISTIC` - Optimistic"
+            },
+            "Summary": {
+                "type": "object",
+                "description": "Last-15-minutes KPIs.",
+                "properties": {
+                    "window_minutes": {
+                        "type": "integer"
+                    },
+                    "strategy": {
+                        "type": "string"
+                    },
+                    "isolation": {
+                        "type": "string"
+                    },
+                    "throughput_tps": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "latency_p95_ms": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "commits": {
+                        "type": "integer"
+                    },
+                    "aborts": {
+                        "type": "integer"
+                    },
+                    "abort_rate": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "deadlocks": {
+                        "type": "integer"
+                    },
+                    "active_holds": {
+                        "type": "integer"
+                    },
+                    "wl_backlog": {
+                        "type": "integer"
+                    },
+                    "open_alerts": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        }
+                    },
+                    "open_violations": {
+                        "type": "integer"
+                    },
+                    "latest_snapshot_id": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "abort_rate",
+                    "aborts",
+                    "active_holds",
+                    "commits",
+                    "deadlocks",
+                    "isolation",
+                    "latency_p95_ms",
+                    "latest_snapshot_id",
+                    "open_alerts",
+                    "open_violations",
+                    "strategy",
+                    "throughput_tps",
+                    "window_minutes",
+                    "wl_backlog"
+                ]
+            },
+            "TokenPair": {
+                "type": "object",
+                "description": "OpenAPI shape of access/refresh pair with the user.",
+                "properties": {
+                    "access": {
+                        "type": "string"
+                    },
+                    "refresh": {
+                        "type": "string"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/User"
+                    }
+                },
+                "required": [
+                    "access",
+                    "refresh",
+                    "user"
+                ]
+            },
+            "TokenRefresh": {
+                "type": "object",
+                "properties": {
+                    "access": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "refresh": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "access",
+                    "refresh"
+                ]
+            },
+            "TrainDetail": {
+                "type": "object",
+                "description": "Train with its full route and running days.",
+                "properties": {
+                    "train_no": {
+                        "type": "string",
+                        "maxLength": 5
+                    },
+                    "train_name": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "train_type": {
+                        "$ref": "#/components/schemas/TrainTypeEnum"
+                    },
+                    "source_code": {
+                        "type": "string"
+                    },
+                    "dest_code": {
+                        "type": "string"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "running_days": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "description": "ISO weekdays (1=Mon..7=Sun) the train runs.",
+                        "readOnly": true
+                    },
+                    "route": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Stop"
+                        }
+                    }
+                },
+                "required": [
+                    "dest_code",
+                    "route",
+                    "running_days",
+                    "source_code",
+                    "train_name",
+                    "train_no",
+                    "train_type"
+                ]
+            },
+            "TrainTypeEnum": {
+                "enum": [
+                    "RAJDHANI",
+                    "SHATABDI",
+                    "VANDE_BHARAT",
+                    "DURONTO",
+                    "SUPERFAST",
+                    "MAIL_EXPRESS",
+                    "PASSENGER",
+                    "GARIB_RATH",
+                    "HUMSAFAR"
+                ],
+                "type": "string",
+                "description": "* `RAJDHANI` - Rajdhani\n* `SHATABDI` - Shatabdi\n* `VANDE_BHARAT` - Vande Bharat\n* `DURONTO` - Duronto\n* `SUPERFAST` - Superfast\n* `MAIL_EXPRESS` - Mail Express\n* `PASSENGER` - Passenger\n* `GARIB_RATH` - Garib Rath\n* `HUMSAFAR` - Humsafar"
+            },
+            "User": {
+                "type": "object",
+                "description": "Public profile of a user (id proof is already stored masked).",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "username": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "mobile": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "gender": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/GenderEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "date_of_birth": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "id_proof_type": {
+                        "readOnly": true,
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/IdProofTypeEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "id_proof_no": {
+                        "type": "string",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "role": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "created_at",
+                    "date_of_birth",
+                    "email",
+                    "full_name",
+                    "gender",
+                    "id",
+                    "id_proof_no",
+                    "id_proof_type",
+                    "mobile",
+                    "role",
+                    "username"
+                ]
+            },
+            "Verify": {
+                "type": "object",
+                "description": "Body of POST /payments/verify (Razorpay checkout fields).",
+                "properties": {
+                    "payment_id": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "razorpay_order_id": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "razorpay_payment_id": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "razorpay_signature": {
+                        "type": "string",
+                        "maxLength": 128
+                    }
+                },
+                "required": [
+                    "payment_id",
+                    "razorpay_order_id",
+                    "razorpay_payment_id",
+                    "razorpay_signature"
+                ]
+            },
+            "WaitlistCreate": {
+                "type": "object",
+                "description": "Body of POST /booking/waitlist/ (RAC / waitlist booking when no berth is free).",
+                "properties": {
+                    "run_id": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "from_station": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z]{1,5}$"
+                    },
+                    "to_station": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z]{1,5}$"
+                    },
+                    "class_code": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9]{1,3}$"
+                    },
+                    "quota_code": {
+                        "type": "string",
+                        "default": "GN",
+                        "pattern": "^[A-Za-z]{1,3}$"
+                    },
+                    "passengers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HoldPassenger"
+                        }
+                    }
+                },
+                "required": [
+                    "class_code",
+                    "from_station",
+                    "passengers",
+                    "run_id",
+                    "to_station"
+                ]
+            }
+        },
+        "securitySchemes": {
+            "jwtAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    }
+}
