@@ -2,11 +2,25 @@
 
 from datetime import timedelta
 from pathlib import Path
+from typing import Protocol, cast
 
 import environ
-from kombu import Exchange, Queue
+from kombu.entity import Exchange, Queue
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+
+# Kombu's constructors are untyped; describe the exact calls used in these settings.
+class _ExchangeFactory(Protocol):
+    def __call__(self, name: str, *, type: str) -> Exchange: ...
+
+
+class _QueueFactory(Protocol):
+    def __call__(self, name: str, exchange: Exchange, *, routing_key: str) -> Queue: ...
+
+
+_make_exchange = cast(_ExchangeFactory, Exchange)
+_make_queue = cast(_QueueFactory, Queue)
 
 env = environ.Env()
 environ.Env.read_env(BASE_DIR / ".env")
@@ -127,8 +141,8 @@ CELERY_TIMEZONE = "UTC"
 CELERY_TASK_DEFAULT_QUEUE = "maintenance"
 # Declared so that a worker started without -Q consumes all three queues (otherwise it only
 # reads the default queue and hold expiry, promotion and tickets never run).
-CELERY_TASK_QUEUES = tuple(
-    Queue(q, Exchange(q, type="direct"), routing_key=q)
+CELERY_TASK_QUEUES: tuple[Queue, ...] = tuple(
+    _make_queue(q, _make_exchange(q, type="direct"), routing_key=q)
     for q in ("critical", "notifications", "maintenance")
 )
 CELERY_TASK_ACKS_LATE = True
